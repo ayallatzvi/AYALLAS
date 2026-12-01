@@ -64,6 +64,7 @@
   var CATEGORIES = parseMenu(window.MENU_TEXT);
   var PRODUCTS = [];
   CATEGORIES.forEach(function (c) { PRODUCTS = PRODUCTS.concat(c.items); });
+  var LOGO = 'images/logo.png';   // shown on products that have no photo
   var isSample = function (url) { return /unsplash\.com/.test(url); };
 
   // ---------- storage (best effort) ----------
@@ -112,8 +113,10 @@
   }
   function cardHTML(p, i) {
     return '<article class="card reveal" style="transition-delay:' + (i % 3) * 90 + 'ms" id="card-' + p.id + '">' +
-      '<div class="card__media">' +
-        (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + (isSample(p.img) ? ' (תמונה להמחשה)' : '') + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '') +
+      '<div class="card__media' + (p.img ? '' : ' card__media--logo') + '">' +
+        (p.img
+          ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + (isSample(p.img) ? ' (תמונה להמחשה)' : '') + '" loading="lazy" onerror="this.src=\'' + LOGO + '\';this.parentNode.classList.add(\'card__media--logo\')">'
+          : '<img src="' + LOGO + '" alt="" loading="lazy">') +
         (p.tag ? '<span class="card__tag">' + esc(p.tag) + '</span>' : '') +
         (isSample(p.img) ? '<span class="sample-tag">תמונה להמחשה</span>' : '') +
       '</div>' +
@@ -150,7 +153,7 @@
     list.innerHTML = ids.map(function (id) {
       var p = byId[id];
       return '<li class="cart-item">' +
-        (p.img ? '<img src="' + esc(p.img.replace('w=900', 'w=160')) + '" alt="" loading="lazy">' : '<span></span>') +
+        (p.img ? '<img src="' + esc(p.img.replace('w=900', 'w=160')) + '" alt="" loading="lazy">' : '<img class="is-logo" src="' + LOGO + '" alt="" loading="lazy">') +
         '<div><h4>' + esc(p.name) + '</h4><p>' + money(p.price) + ' ליחידה · ' + money(p.price * cart[id]) + '</p></div>' +
         qtyControl(id, cart[id]) +
       '</li>';

@@ -241,3 +241,39 @@ h1,h2,h3,h4{font-family:var(--serif-he);line-height:1.2;margin:0}
 .cartbar__total{font-size:20px}
 .sum b{font-size:26px}
 .countdown b{font-family:var(--sans);font-weight:700}
+
+/* ===== logo instead of photos ===== */
+.topbar{color:var(--ink)}
+.topbar__cart{background:#fff;border-color:var(--pill)}
+.hero{background:
+  radial-gradient(ellipse 60% 45% at 50% 38%,#FFF9F6 0%,rgba(255,249,246,0) 70%),
+  radial-gradient(circle at 12% 85%,rgba(169,155,201,.22),transparent 40%),
+  radial-gradient(circle at 88% 15%,rgba(224,182,186,.45),transparent 45%),
+  var(--blush)}
+.hero__content{color:var(--ink);text-shadow:none}
+.hero .wordmark{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero__logo{display:block;width:clamp(200px,52vw,300px);aspect-ratio:1;object-fit:contain;margin:0 auto 8px;border-radius:50%;background:#fff;box-shadow:0 18px 40px -18px rgba(142,106,114,.55),0 0 0 8px rgba(255,255,255,.55);animation:float 6s ease-in-out infinite}
+.hero .script{color:var(--mauve)}
+.hero__sub{color:var(--ink-2)}
+.btn--ghost{background:rgba(255,255,255,.7);color:var(--ink);border-color:var(--pill)}
+.pills li{background:var(--pill)}
+.hero__scroll{border-color:var(--mauve)}
+.hero__scroll span{background:var(--mauve)}
+
+.parallax-break{height:auto;min-height:220px;padding:56px 24px;background:
+  radial-gradient(circle at 20% 30%,rgba(255,255,255,.35),transparent 45%),
+  linear-gradient(135deg,var(--pill),var(--mauve))}
+.parallax-break::after{display:none}
+.parallax-break__quote{text-shadow:none;color:#fff}
+.pb-sprig{position:absolute;bottom:10px;width:46px;height:124px;opacity:.9}
+.pb-sprig--r{right:14px;transform:rotate(10deg)}
+.pb-sprig--l{left:14px;transform:rotate(-10deg) scaleX(-1)}
+
+/* product card: logo tile when there is no photo */
+.card__media--logo{display:grid;place-items:center;background:
+  radial-gradient(circle at 50% 50%,#FFF9F6 0%,var(--blush) 70%)}
+.card__media--logo img{width:62%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 10px 26px -14px rgba(142,106,114,.6);transform:none!important}
+.card:hover .card__media--logo img{transform:scale(1.04) rotate(-2deg)!important;transition:transform .6s}
+.cart-item img.is-logo{background:#fff;object-fit:contain;border-radius:50%}
+.card__media--logo{aspect-ratio:16/10}
+.card__media--logo img{width:auto;height:82%}
