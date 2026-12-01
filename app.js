@@ -64,7 +64,7 @@
   var CATEGORIES = parseMenu(window.MENU_TEXT);
   var PRODUCTS = [];
   CATEGORIES.forEach(function (c) { PRODUCTS = PRODUCTS.concat(c.items); });
-  var LOGO = 'images/logo.png';   // shown on products that have no photo
+  var LOGO = 'images/logo.jpg';   // shown on products that have no photo
   var isSample = function (url) { return /unsplash\.com/.test(url); };
 
   // ---------- storage (best effort) ----------
