@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AYALLA'S · עוגות ומאפים</title>
+<meta name="description" content="AYALLA'S – עוגות ומאפים ביתיים לסופ״ש. נקי וכשר למהדרין. רמות והסביבה. הזמנה בוואטסאפ.">
+<meta name="theme-color" content="#F3E3DC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- SVG defs: lavender sprig, heart, bow -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sprig" viewBox="0 0 60 160">
+      <path d="M30 158 C30 120 31 80 33 10" stroke="#8C9A7A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g fill="#A99BC9" opacity=".85">
+        <ellipse cx="33" cy="12" rx="5" ry="8"/><ellipse cx="26" cy="24" rx="5" ry="8" transform="rotate(-25 26 24)"/><ellipse cx="39" cy="26" rx="5" ry="8" transform="rotate(25 39 26)"/>
+        <ellipse cx="25" cy="40" rx="5" ry="8" transform="rotate(-25 25 40)"/><ellipse cx="39" cy="42" rx="5" ry="8" transform="rotate(25 39 42)"/>
+        <ellipse cx="25" cy="56" rx="5" ry="8" transform="rotate(-25 25 56)"/><ellipse cx="38" cy="58" rx="5" ry="8" transform="rotate(25 38 58)"/>
+        <ellipse cx="26" cy="72" rx="4.5" ry="7" transform="rotate(-25 26 72)"/><ellipse cx="37" cy="74" rx="4.5" ry="7" transform="rotate(25 37 74)"/>
+      </g>
+      <g fill="#C3B6E0" opacity=".7">
+        <ellipse cx="31" cy="18" rx="3" ry="5"/><ellipse cx="31" cy="34" rx="3" ry="5"/><ellipse cx="31" cy="50" rx="3" ry="5"/><ellipse cx="31" cy="66" rx="3" ry="5"/>
+      </g>
+      <path d="M30 110 C22 100 14 98 8 100 M31 95 C40 86 48 85 54 88" stroke="#8C9A7A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 22">
+      <path d="M12 21s-9-5.6-9-12.2C3 5 5.6 2.5 8.6 2.5c1.6 0 2.8.8 3.4 1.9.6-1.1 1.8-1.9 3.4-1.9C18.4 2.5 21 5 21 8.8 21 15.4 12 21 12 21z"/>
+    </symbol>
+    <symbol id="bow" viewBox="0 0 64 40">
+      <path d="M32 18 C24 6 6 2 4 12 C2 22 20 24 32 20 Z M32 18 C40 6 58 2 60 12 C62 22 44 24 32 20 Z" fill="#E0B6BA" stroke="#AC878F" stroke-width="1.5"/>
+      <path d="M30 20 L22 38 M34 20 L42 38" stroke="#AC878F" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="32" cy="19" rx="5" ry="4.5" fill="#AC878F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar" id="topbar">
+  <a href="#top" class="topbar__brand" aria-label="AYALLA'S – לראש העמוד">AYALLA'S</a>
+  <nav class="topbar__nav" aria-label="ניווט">
+    <a href="#menu">התפריט</a>
+    <a href="#how">איך מזמינים</a>
+    <a href="#contact">צור קשר</a>
+  </nav>
+  <button class="topbar__cart" id="topCart" aria-label="פתיחת הסל">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h12l-1.2 12.1a2 2 0 0 1-2 1.9H9.2a2 2 0 0 1-2-1.9L6 7z M9 7V6a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span class="badge-count" data-cart-count>0</span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" aria-label="פתיחה">
+    <div class="hero__bg" data-parallax="0.35" style="background-image:url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1800&q=80&auto=format&fit=crop')"></div>
+    <div class="hero__veil"></div>
+    <svg class="hero__sprig hero__sprig--r" aria-hidden="true"><use href="#sprig"/></svg>
+    <svg class="hero__sprig hero__sprig--l" aria-hidden="true"><use href="#sprig"/></svg>
+    <div class="hero__content">
+      <svg class="hero__bow" aria-hidden="true"><use href="#bow"/></svg>
+      <h1 class="wordmark">AYALLA'S</h1>
+      <p class="hero__sub">עוגות ומאפים · <span lang="en">HOME MADE</span></p>
+      <p class="script" lang="en">By Ayalla</p>
+      <p class="hero__lead">ריח של עוגה בתנור, שוקולד שנמס על הלשון,<br>ושולחן שבת שמחכה למשהו מתוק באמת.</p>
+      <div class="hero__ctas">
+        <a href="#menu" class="btn btn--primary">לתפריט הסופ״ש</a>
+        <a href="#how" class="btn btn--ghost">איך מזמינים?</a>
+      </div>
+      <ul class="pills" aria-label="תכונות">
+        <li>נקי וכשר למהדרין</li>
+        <li>אפוי בבית, באהבה</li>
+        <li>רמות והסביבה</li>
+      </ul>
+    </div>
+    <a href="#menu" class="hero__scroll" aria-label="גללו לתפריט"><span></span></a>
+    <span class="sample-tag">תמונה להמחשה</span>
+  </section>
+
+  <!-- URGENCY STRIP -->
+  <section class="deadline" aria-live="polite">
+    <svg class="ico-heart" aria-hidden="true"><use href="#heart"/></svg>
+    <p id="deadlineText">מזמינים עכשיו לשישי הקרוב</p>
+    <div class="countdown" id="countdown" aria-label="זמן שנותר להזמנה">
+      <div><b data-cd="d">0</b><small>ימים</small></div>
+      <div><b data-cd="h">0</b><small>שעות</small></div>
+      <div><b data-cd="m">0</b><small>דקות</small></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>שמרים חמים</span><svg><use href="#heart"/></svg><span>פאדג׳ נמס</span><svg><use href="#heart"/></svg><span>בראוניז לחים</span><svg><use href="#heart"/></svg><span>עוגיות מושלגות</span><svg><use href="#heart"/></svg><span>מגולגלות נוטלה</span><svg><use href="#heart"/></svg><span>פס שיש</span><svg><use href="#heart"/></svg>
+      <span>שמרים חמים</span><svg><use href="#heart"/></svg><span>פאדג׳ נמס</span><svg><use href="#heart"/></svg><span>בראוניז לחים</span><svg><use href="#heart"/></svg><span>עוגיות מושלגות</span><svg><use href="#heart"/></svg><span>מגולגלות נוטלה</span><svg><use href="#heart"/></svg><span>פס שיש</span><svg><use href="#heart"/></svg>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <section class="menu" id="menu">
+    <div class="section-head reveal">
+      <p class="eyebrow">תפריט סופ״ש</p>
+      <h2>מה אופים השבוע?</h2>
+      <p class="section-head__lead">כל עוגה נאפית לפי הזמנה, בכמויות קטנות, ממש לפני שישי. בחרו, הוסיפו לסל, ושלחו לנו בוואטסאפ.</p>
+    </div>
+
+    <!-- categories and products are built from products.js -->
+    <div id="menuCats"></div>
+
+    <div class="parallax-break" id="parallaxBreak" aria-hidden="true">
+      <div class="parallax-break__bg" data-parallax="0.25" style="background-image:url('https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=1800&q=80&auto=format&fit=crop')"></div>
+      <div class="parallax-break__quote">
+        <p>״הבית מתמלא בריח של עוגה,<br>וכולם פתאום מגיעים למטבח.״</p>
+      </div>
+      <span class="sample-tag">תמונה להמחשה</span>
+    </div>
+
+    <div id="menuCatsAfter"></div>
+  </section>
+
+  <!-- WHY -->
+  <section class="why">
+    <div class="why__item reveal"><div class="why__ico">✓</div><h4>נקי וכשר למהדרין</h4><p>מטבח מוקפד, חומרי גלם בהשגחה מהודרת, בלי פשרות.</p></div>
+    <div class="why__item reveal"><div class="why__ico"><svg aria-hidden="true"><use href="#heart"/></svg></div><h4>HOME MADE באמת</h4><p>הכול נאפה בבית, ביד, במגשים קטנים — כמו אצל סבתא, רק קצת יותר יפה.</p></div>
+    <div class="why__item reveal"><div class="why__ico">✿</div><h4>טרי לשישי</h4><p>אופים לקראת סוף השבוע, כדי שהעוגה תגיע לשולחן רכה וריחנית.</p></div>
+  </section>
+
+  <!-- HOW -->
+  <section class="how" id="how">
+    <div class="section-head reveal">
+      <p class="eyebrow">שלושה צעדים קטנים</p>
+      <h2>איך מזמינים?</h2>
+    </div>
+    <ol class="steps">
+      <li class="reveal"><span>1</span><h4>בוחרים</h4><p>מוסיפים לסל את מה שבא לכם — כמה שרוצים מכל סוג.</p></li>
+      <li class="reveal"><span>2</span><h4>קובעים שישי</h4><p>בוחרים את יום השישי, איסוף עצמי או משלוח ברמות והסביבה.</p></li>
+      <li class="reveal"><span>3</span><h4>שולחים בוואטסאפ</h4><p>ההזמנה נשלחת אלינו מוכנה, ואנחנו חוזרים לאשר. התשלום בתיאום.</p></li>
+    </ol>
+    <div class="how__cta reveal"><a href="#menu" class="btn btn--primary">אני רוצה להזמין</a></div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <svg class="contact__sprig" aria-hidden="true"><use href="#sprig"/></svg>
+    <h2 class="wordmark wordmark--sm">AYALLA'S</h2>
+    <p class="script" lang="en">By Ayalla</p>
+    <ul class="contact__list">
+      <li><a href="tel:+972585381645"><span>טלפון</span><b dir="ltr">058-5381645</b></a></li>
+      <li><a href="https://wa.me/972585381645" target="_blank" rel="noopener"><span>וואטסאפ</span><b>שלחו הודעה</b></a></li>
+      <li><a href="https://instagram.com/ayalla_tzvi" target="_blank" rel="noopener"><span>אינסטגרם</span><b dir="ltr">@ayalla_tzvi</b></a></li>
+      <li><div><span>אזור</span><b>רמות והסביבה</b></div></li>
+    </ul>
+    <p class="fine">כל התמונות באתר הן תמונות להמחשה בלבד (Unsplash) ואינן מציגות את המוצרים עצמם.</p>
+  </section>
+</main>
+
+<!-- FLOATING CART BAR (appears when cart has items) -->
+<button class="cartbar" id="cartbar" aria-label="מעבר לסל">
+  <span class="cartbar__count"><b data-cart-count>0</b> פריטים</span>
+  <span class="cartbar__label">לסל ולהזמנה</span>
+  <span class="cartbar__total" data-cart-total>₪0</span>
+</button>
+
+<!-- CART DRAWER -->
+<div class="drawer-scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle" role="dialog">
+  <div class="drawer__head">
+    <h2 id="drawerTitle">הסל שלי</h2>
+    <button class="icon-btn" id="closeDrawer" aria-label="סגירה">✕</button>
+  </div>
+  <div class="drawer__body">
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-empty" id="cartEmpty">
+      <svg aria-hidden="true"><use href="#heart"/></svg>
+      <p>הסל עדיין ריק… <br>העוגות מחכות לכם בתפריט.</p>
+      <button class="btn btn--primary" id="emptyToMenu">לתפריט</button>
+    </div>
+
+    <form class="order-form" id="orderForm" novalidate>
+      <fieldset>
+        <legend>לאיזה שישי?</legend>
+        <div class="chips" id="fridayChips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>איך מקבלים?</legend>
+        <div class="seg">
+          <label><input type="radio" name="method" value="איסוף עצמי" checked><span>איסוף עצמי</span></label>
+          <label><input type="radio" name="method" value="משלוח"><span>משלוח (רמות והסביבה)</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required></label>
+      <label class="field" id="addrField" hidden><span>כתובת למשלוח</span><input name="address" autocomplete="street-address"></label>
+      <label class="field"><span>הערות (לא חובה)</span><textarea name="notes" rows="2" placeholder="למשל: בלי אגוזים, ברכה על העוגה…"></textarea></label>
+    </form>
+  </div>
+  <div class="drawer__foot" id="drawerFoot">
+    <div class="sum"><span>סה״כ</span><b data-cart-total>₪0</b></div>
+    <p class="form-error" id="formError" role="alert"></p>
+    <button class="btn btn--wa" id="sendWa">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
+      שליחת ההזמנה בוואטסאפ
+    </button>
+    <p class="fine">בלי תשלום באתר — נחזור אליכם לאישור ותיאום.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
