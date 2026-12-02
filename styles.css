@@ -281,3 +281,12 @@ h1,h2,h3,h4{font-family:var(--serif-he);line-height:1.2;margin:0}
 .chips span em{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--mauve-d)}
 .chips input:checked+span em{color:#fff}
 .field[hidden]{display:none}
+
+/* delivery fee */
+.seg span small{display:block;font-weight:700;font-size:12.5px;color:var(--mauve-d)}
+.seg input:checked+span small{color:#fff}
+.delivery-note{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#FBF1E3;border:1px solid #EBCB9A;color:#7A4E12;font-weight:600;font-size:15px}
+.delivery-note[hidden]{display:none}
+.sum-lines{display:grid;gap:2px;margin-bottom:6px;font-size:15px;color:var(--ink-2)}
+.sum-lines[hidden]{display:none}
+.sum-lines div{display:flex;justify-content:space-between}

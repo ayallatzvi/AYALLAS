@@ -4,6 +4,7 @@
 
   // ---------- settings (easy to edit) ----------
   var WHATSAPP_NUMBER = '972585381645';   // 058-5381645 in international format
+  var DELIVERY_FEE = 15;                  // delivery fee in ₪ (added only when "משלוח" is chosen)
   var ORDER_DEADLINE_DAY = 4;             // Thursday (0=Sunday)
   var ORDER_DEADLINE_HOUR = 20;           // orders for Friday close Thursday at 20:00
   var FRIDAYS_TO_SHOW = 4;
@@ -93,6 +94,12 @@
   }
   function count() { return Object.keys(cart).reduce(function (a, k) { return a + cart[k]; }, 0); }
   function total() { return Object.keys(cart).reduce(function (a, k) { return a + cart[k] * byId[k].price; }, 0); }
+  function isDelivery() {
+    var r = document.querySelector('input[name="method"]:checked');
+    return !!r && r.value === 'משלוח';
+  }
+  function deliveryFee() { return isDelivery() ? DELIVERY_FEE : 0; }
+  function grandTotal() { return total() + deliveryFee(); }
 
   // ---------- render product cards ----------
   function qtyControl(id, q) {
@@ -168,7 +175,14 @@
       el.textContent = c;
       if (el.classList.contains('badge-count')) el.classList.toggle('has', c > 0);
     });
-    $$('[data-cart-total]').forEach(function (el) { el.textContent = money(t); });
+    var fee = c > 0 ? deliveryFee() : 0;
+    $$('[data-cart-total]').forEach(function (el) { el.textContent = money(t + fee); });
+    $('#sumLines').hidden = !fee;
+    $('#sumItems').textContent = money(t);
+    $('#sumDelivery').textContent = money(fee);
+    var note = $('#deliveryNote');
+    note.hidden = !isDelivery();
+    note.textContent = '🚚 נבחר משלוח – תתווסף עלות של ' + DELIVERY_FEE + ' ₪ להזמנה';
     $('#cartbar').classList.toggle('show', c > 0 && !drawerOpen);
   }
 
@@ -317,7 +331,13 @@
       var p = byId[id];
       lines.push('• ' + cart[id] + ' × ' + p.name + ' — ' + money(p.price * cart[id]));
     });
-    lines.push('', 'סה״כ: ' + money(total()));
+    if (deliveryFee()) {
+      lines.push('', 'סכום המוצרים: ' + money(total()));
+      lines.push('משלוח: ' + money(deliveryFee()));
+      lines.push('סה״כ לתשלום: ' + money(grandTotal()));
+    } else {
+      lines.push('', 'סה״כ: ' + money(total()));
+    }
     lines.push('ליום שישי: ' + fd.get('friday'));
     var method = fd.get('method');
     lines.push('אופן קבלה: ' + method + (method === 'משלוח' && fd.get('address') ? ' — ' + fd.get('address').trim() : ''));
@@ -380,7 +400,10 @@
   $('#sendWa').addEventListener('click', sendOrder);
   $('#orderForm').addEventListener('submit', function (e) { e.preventDefault(); sendOrder(); });
   $('#orderForm').addEventListener('change', function (e) {
-    if (e.target.name === 'method') $('#addrField').hidden = e.target.value !== 'משלוח';
+    if (e.target.name === 'method') {
+      $('#addrField').hidden = e.target.value !== 'משלוח';
+      renderCart();
+    }
   });
 
   // ---------- scroll: reveal, parallax, header ----------
@@ -419,6 +442,7 @@
   window.addEventListener('resize', onScroll);
 
   // ---------- init ----------
+  $$('[data-delivery-fee]').forEach(function (el) { el.textContent = '+' + DELIVERY_FEE + ' ₪'; });
   renderCards();
   renderFridays();
   renderCart();

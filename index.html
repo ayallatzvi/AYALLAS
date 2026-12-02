@@ -186,8 +186,9 @@
         <legend>איך מקבלים?</legend>
         <div class="seg">
           <label><input type="radio" name="method" value="איסוף עצמי" checked><span>איסוף עצמי</span></label>
-          <label><input type="radio" name="method" value="משלוח"><span>משלוח (רמות והסביבה)</span></label>
+          <label><input type="radio" name="method" value="משלוח"><span>משלוח (רמות והסביבה)<small data-delivery-fee>+15 ₪</small></span></label>
         </div>
+        <p class="delivery-note" id="deliveryNote" role="status" hidden></p>
       </fieldset>
       <label class="field"><span>שם מלא</span><input name="name" autocomplete="name" required></label>
       <label class="field" id="addrField" hidden><span>כתובת למשלוח</span><input name="address" autocomplete="street-address"></label>
@@ -195,6 +196,10 @@
     </form>
   </div>
   <div class="drawer__foot" id="drawerFoot">
+    <div class="sum-lines" id="sumLines" hidden>
+      <div><span>סכום המוצרים</span><span id="sumItems">₪0</span></div>
+      <div><span>משלוח</span><span id="sumDelivery">₪0</span></div>
+    </div>
     <div class="sum"><span>סה״כ</span><b data-cart-total>₪0</b></div>
     <p class="form-error" id="formError" role="alert"></p>
     <button class="btn btn--wa" id="sendWa">
