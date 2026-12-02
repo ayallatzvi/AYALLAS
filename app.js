@@ -294,7 +294,7 @@
       var label = i === 0 ? 'השישי הקרוב' : (i === 1 ? 'שבוע הבא' : 'בעוד ' + i + ' שבועות');
       var h = hebDate(d);
       return '<label><input type="radio" name="friday" value="' + esc(fridayLabel(d)) + '"' + (i === 0 ? ' checked' : '') + '>' +
-        '<span>שישי ' + fmt(d) + (h ? '<em>' + h + '</em>' : '') + '<small>' + label + '</small></span></label>';
+        '<span>' + (h ? 'שישי ' + h + '<em>' + fmt(d) + '</em>' : 'שישי ' + fmt(d)) + '<small>' + label + '</small></span></label>';
     }).join('');
   }
 
