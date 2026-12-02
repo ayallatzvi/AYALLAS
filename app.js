@@ -264,11 +264,37 @@
   var fridays = upcomingFridays(FRIDAYS_TO_SHOW);
   var fmt = function (d) { return d.getDate() + '.' + (d.getMonth() + 1); };
 
+  // Hebrew date, e.g. "י״ד בכסלו" (empty if the browser can't do it)
+  function gematria(n) {
+    if (n === 15) return 'ט״ו';
+    if (n === 16) return 'ט״ז';
+    var s = ['', 'י', 'כ', 'ל'][Math.floor(n / 10)] + ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'][n % 10];
+    return s.length === 1 ? s + '׳' : s.slice(0, -1) + '״' + s.slice(-1);
+  }
+  function hebDate(d) {
+    try {
+      var parts = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long' }).formatToParts(d);
+      var day = 0, month = '';
+      parts.forEach(function (p) {
+        if (p.type === 'day') day = parseInt(p.value, 10);
+        if (p.type === 'month') month = p.value;
+      });
+      if (!day || !month) return '';
+      if (month.charAt(0) !== 'ב') month = 'ב' + month;
+      return gematria(day) + ' ' + month;
+    } catch (e) { return ''; }
+  }
+  function fridayLabel(d) {
+    var h = hebDate(d);
+    return fmt(d) + (h ? ' (' + h + ')' : '');
+  }
+
   function renderFridays() {
     $('#fridayChips').innerHTML = fridays.map(function (d, i) {
       var label = i === 0 ? 'השישי הקרוב' : (i === 1 ? 'שבוע הבא' : 'בעוד ' + i + ' שבועות');
-      return '<label><input type="radio" name="friday" value="' + fmt(d) + '"' + (i === 0 ? ' checked' : '') + '>' +
-        '<span>שישי ' + fmt(d) + '<small>' + label + '</small></span></label>';
+      var h = hebDate(d);
+      return '<label><input type="radio" name="friday" value="' + esc(fridayLabel(d)) + '"' + (i === 0 ? ' checked' : '') + '>' +
+        '<span>שישי ' + fmt(d) + (h ? '<em>' + h + '</em>' : '') + '<small>' + label + '</small></span></label>';
     }).join('');
   }
 
@@ -280,7 +306,7 @@
     $('[data-cd="d"]').textContent = d;
     $('[data-cd="h"]').textContent = h;
     $('[data-cd="m"]').textContent = m;
-    $('#deadlineText').textContent = 'ההזמנות לשישי ' + fmt(fridays[0]) + ' נסגרות בעוד';
+    $('#deadlineText').textContent = 'ההזמנות לשישי ' + fridayLabel(fridays[0]) + ' נסגרות בעוד';
   }
 
   // ---------- WhatsApp order ----------
@@ -324,6 +350,13 @@
     var a = document.createElement('a');
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
+
+    // order handed to WhatsApp -> empty the cart for the next order
+    Object.keys(cart).forEach(function (id) { delete cart[id]; refreshCard(id); });
+    saveCart();
+    form.elements.notes.value = '';
+    closeDrawer();
+    toast('ההזמנה הועברה לוואטסאפ 🤍');
   }
 
   // ---------- events ----------

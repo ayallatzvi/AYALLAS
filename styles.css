@@ -277,3 +277,7 @@ h1,h2,h3,h4{font-family:var(--serif-he);line-height:1.2;margin:0}
 .cart-item img.is-logo{background:#fff;object-fit:contain;border-radius:50%}
 .card__media--logo{aspect-ratio:16/10}
 .card__media--logo img{width:auto;height:82%}
+
+.chips span em{display:block;font-style:normal;font-weight:600;font-size:12.5px;color:var(--mauve-d)}
+.chips input:checked+span em{color:#fff}
+.field[hidden]{display:none}
