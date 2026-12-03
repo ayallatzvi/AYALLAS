@@ -35,6 +35,7 @@
           img: (cur.img || '').trim(), desc: cur.desc || '', tag: cur.tag || '',
           notes: (cur.notes || '').split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean)
         };
+        p.category = cat.title;
         if (!byId[p.id]) { byId[p.id] = p; cat.items.push(p); }
       }
       cur = null;
@@ -100,6 +101,25 @@
   }
   function deliveryFee() { return isDelivery() ? DELIVERY_FEE : 0; }
   function grandTotal() { return total() + deliveryFee(); }
+
+  // ---------- analytics (Google Tag Manager) ----------
+  // Every event is pushed to window.dataLayer; the tags that send them on (e.g. to GA4)
+  // are set up inside GTM. Personal details (name, address, notes) are never sent.
+  window.dataLayer = window.dataLayer || [];
+  function track(event, params) {
+    try {
+      if (params && params.ecommerce) window.dataLayer.push({ ecommerce: null });
+      var data = { event: event };
+      for (var k in (params || {})) data[k] = params[k];
+      window.dataLayer.push(data);
+    } catch (e) { /* never break the site because of analytics */ }
+  }
+  function gaItem(id, qty) {
+    var p = byId[id];
+    return { item_id: id, item_name: p.name, item_category: p.category || '', price: p.price, quantity: qty };
+  }
+  function cartItems() { return Object.keys(cart).map(function (id) { return gaItem(id, cart[id]); }); }
+  var checkoutStarted = false;
 
   // ---------- render product cards ----------
   function qtyControl(id, q) {
@@ -186,9 +206,16 @@
     $('#cartbar').classList.toggle('show', c > 0 && !drawerOpen);
   }
 
-  function setQty(id, q, sourceEl) {
+  function setQty(id, q, sourceEl, where) {
     var prev = cart[id] || 0;
     q = Math.max(0, Math.min(30, q));
+    if (q !== prev) {
+      var diff = Math.abs(q - prev);
+      track(q > prev ? 'add_to_cart' : 'remove_from_cart', {
+        cart_location: where || 'menu',
+        ecommerce: { currency: 'ILS', value: byId[id].price * diff, items: [gaItem(id, diff)] }
+      });
+    }
     if (q === 0) delete cart[id]; else cart[id] = q;
     saveCart();
     refreshCard(id);
@@ -245,6 +272,7 @@
     $('#drawer').setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     renderCart();
+    track('view_cart', { cart_items: count(), ecommerce: { currency: 'ILS', value: total(), items: cartItems() } });
     setTimeout(function () { $('#closeDrawer').focus(); }, 50);
   }
   function closeDrawer() {
@@ -360,16 +388,32 @@
     var err = $('#formError');
     var name = form.elements.name, addr = form.elements.address;
     var isDelivery = form.elements.method.value === 'משלוח';
+    startCheckout();
     name.classList.remove('invalid'); addr.classList.remove('invalid');
     err.textContent = '';
-    if (!count()) { err.textContent = 'הסל ריק — הוסיפו משהו טעים 🙂'; return; }
-    if (!name.value.trim()) { name.classList.add('invalid'); err.textContent = 'נשמח לדעת את שמכם'; name.focus(); return; }
-    if (isDelivery && !addr.value.trim()) { addr.classList.add('invalid'); err.textContent = 'חסרה כתובת למשלוח'; addr.focus(); return; }
+    if (!count()) { err.textContent = 'הסל ריק — הוסיפו משהו טעים 🙂'; track('order_form_error', { error_type: 'empty_cart' }); return; }
+    if (!name.value.trim()) { name.classList.add('invalid'); err.textContent = 'נשמח לדעת את שמכם'; name.focus(); track('order_form_error', { error_type: 'missing_name' }); return; }
+    if (isDelivery && !addr.value.trim()) { addr.classList.add('invalid'); err.textContent = 'חסרה כתובת למשלוח'; addr.focus(); track('order_form_error', { error_type: 'missing_address' }); return; }
     var url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeAll(buildMessage(form));
     // open through a real link click (no double-open, works in mobile in-app browsers)
     var a = document.createElement('a');
-    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-order-link', '');
     document.body.appendChild(a); a.click(); a.remove();
+
+    var orderInfo = {
+      delivery_method: isDelivery ? 'delivery' : 'pickup',
+      pickup_day: form.elements.friday ? form.elements.friday.value : '',
+      items_count: count()
+    };
+    track('generate_lead', { currency: 'ILS', value: grandTotal(), lead_source: 'whatsapp_order' });
+    track('whatsapp_order', {
+      delivery_method: orderInfo.delivery_method, pickup_day: orderInfo.pickup_day, items_count: orderInfo.items_count,
+      ecommerce: {
+        transaction_id: 'WA-' + Date.now(), currency: 'ILS', value: grandTotal(), shipping: deliveryFee(),
+        items: cartItems()
+      }
+    });
+    checkoutStarted = false;
 
     // order handed to WhatsApp -> empty the cart for the next order
     Object.keys(cart).forEach(function (id) { delete cart[id]; refreshCard(id); });
@@ -382,12 +426,12 @@
   // ---------- events ----------
   document.addEventListener('click', function (e) {
     var add = e.target.closest('[data-add]');
-    if (add) { setQty(add.dataset.add, (cart[add.dataset.add] || 0) + 1, add); return; }
+    if (add) { setQty(add.dataset.add, (cart[add.dataset.add] || 0) + 1, add, 'menu'); return; }
     var btn = e.target.closest('.qty button');
     if (btn) {
       var id = btn.parentElement.dataset.id;
       var delta = btn.dataset.act === 'inc' ? 1 : -1;
-      setQty(id, (cart[id] || 0) + delta, delta > 0 ? btn : null);
+      setQty(id, (cart[id] || 0) + delta, delta > 0 ? btn : null, btn.closest('#drawer') ? 'cart' : 'menu');
       return;
     }
   });
@@ -400,9 +444,36 @@
   $('#sendWa').addEventListener('click', sendOrder);
   $('#orderForm').addEventListener('submit', function (e) { e.preventDefault(); sendOrder(); });
   $('#orderForm').addEventListener('change', function (e) {
+    startCheckout();
     if (e.target.name === 'method') {
       $('#addrField').hidden = e.target.value !== 'משלוח';
       renderCart();
+      track('add_shipping_info', {
+        delivery_method: e.target.value === 'משלוח' ? 'delivery' : 'pickup',
+        ecommerce: { currency: 'ILS', value: total(), shipping_tier: e.target.value === 'משלוח' ? 'delivery' : 'pickup', items: cartItems() }
+      });
+    }
+    if (e.target.name === 'friday') track('select_pickup_day', { pickup_day: e.target.value });
+  });
+  // first interaction with the order form = the customer started checking out
+  function startCheckout() {
+    if (checkoutStarted || !count()) return;
+    checkoutStarted = true;
+    track('begin_checkout', { ecommerce: { currency: 'ILS', value: total(), items: cartItems() } });
+  }
+  $('#orderForm').addEventListener('focusin', startCheckout);
+  $('#orderForm').addEventListener('change', startCheckout);
+
+  // contact links and main buttons
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a || a.hasAttribute('data-order-link')) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('tel:') === 0) track('contact_click', { contact_method: 'phone' });
+    else if (href.indexOf('wa.me') > -1) track('contact_click', { contact_method: 'whatsapp' });
+    else if (href.indexOf('instagram.com') > -1) track('contact_click', { contact_method: 'instagram' });
+    else if (a.classList.contains('btn') && href.charAt(0) === '#') {
+      track('cta_click', { cta_text: a.textContent.trim(), cta_target: href });
     }
   });
 
@@ -447,6 +518,22 @@
   renderFridays();
   renderCart();
   setupReveal();
+  // the menu was actually seen (scrolled into view) -> view_item_list, once per visit
+  (function () {
+    var menu = $('#menu');
+    var sent = false;
+    function send() {
+      if (sent) return; sent = true;
+      track('view_item_list', { ecommerce: { item_list_name: 'תפריט סופ״ש', items: PRODUCTS.map(function (p, i) {
+        return { item_id: p.id, item_name: p.name, item_category: p.category || '', price: p.price, index: i };
+      }) } });
+    }
+    if (!menu || !('IntersectionObserver' in window)) return send();
+    var io = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) { send(); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(menu);
+  })();
   onScroll();
   tick();
   setInterval(tick, 30000);
