@@ -112,6 +112,13 @@
       var data = { event: event };
       for (var k in (params || {})) data[k] = params[k];
       window.dataLayer.push(data);
+      // the same event goes straight to Google Analytics 4 (gtag is loaded in index.html)
+      if (typeof window.gtag === 'function') {
+        var ga = {};
+        for (var g in (params || {})) if (g !== 'ecommerce') ga[g] = params[g];
+        if (params && params.ecommerce) for (var e2 in params.ecommerce) ga[e2] = params.ecommerce[e2];
+        window.gtag('event', event, ga);
+      }
     } catch (e) { /* never break the site because of analytics */ }
   }
   function gaItem(id, qty) {

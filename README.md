@@ -194,8 +194,14 @@ GitHub שומר כל גרסה של כל קובץ.
 | `contact_click` | לחיצה על טלפון / וואטסאפ / אינסטגרם | `contact_method`: `phone` / `whatsapp` / `instagram` |
 | `cta_click` | לחיצה על כפתורי „לתפריט” / „איך מזמינים” | `cta_text`, ‏`cta_target` |
 
-> ⚙️ כדי שהנתונים יופיעו ב-Google Analytics, צריך ב-GTM: תג **Google tag** עם מזהה ה-GA4 (מופעל בכל הדפים),
-> ותג **GA4 Event** עם טריגר **Custom Event** לכל אחד מהאירועים בטבלה (אפשר טריגר אחד עם Regex לכולם).
-> לאירועי הסל וההזמנה מסמנים ב-GA4 Event את „Send Ecommerce data” ← Data Layer.
+### Google Analytics 4 — מחובר ישירות בקוד
+
+האתר שולח את כל האירועים שבטבלה **ישירות** ל-Google Analytics 4 (מזהה מדידה `G-0P02NVF1PS`).
+הקוד נמצא ב-`index.html` (קטע „Google Analytics 4”) ובפונקציה `track` ב-`app.js`.
+
+> ⚠️ **לא להגדיר GA4 גם בתוך Tag Manager** כל עוד החיבור הישיר קיים — אחרת כל אירוע ייספר פעמיים.
+> אם בעתיד רוצים לעבור לניהול דרך GTM: מוחקים את קטע „Google Analytics 4” מ-`index.html`,
+> ובונים ב-GTM תג **Google tag** עם `G-0P02NVF1PS` ותג **GA4 Event** עם טריגר **Custom Event** לאירועים שבטבלה
+> (בתגי הסל וההזמנה מסמנים „Send Ecommerce data” ← Data Layer).
 
 </div>
