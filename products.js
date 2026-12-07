@@ -37,6 +37,7 @@ window.MENU_TEXT = `
 תגיות: רכה, מלאה בשוקולד
 מדבקה: הכי מבוקשת
 תמונה:  images/5e66085f-8a62-409e-b77d-35edf1ecc0e6.jpg
+תמונה: images/65cb5782-f7e4-4cfb-ae33-442e10f938ed.jpg
 
 
 ---
