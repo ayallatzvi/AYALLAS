@@ -19,6 +19,11 @@
     for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
     return 'p' + (h >>> 0).toString(36);
   }
+  // a product can have several photos: one "תמונה:" line per photo, or a few on one line with commas
+  function splitImages(value) {
+    var sep = /:\/\//.test(value) ? /,\s+|,(?=https?:)/ : /,/;   // a web link may contain commas itself
+    return value.split(sep).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
   function parseMenu(text) {
     var cats = [], cat = null, cur = null;
     function finish() {
@@ -32,9 +37,10 @@
       } else if (!hidden && cat) {
         var p = {
           id: slug(cur.name), name: cur.name, price: price,
-          img: (cur.img || '').trim(), desc: cur.desc || '', tag: cur.tag || '',
+          imgs: (cur.imgs || []).filter(function (u, i, all) { return all.indexOf(u) === i; }), desc: cur.desc || '', tag: cur.tag || '',
           notes: (cur.notes || '').split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean)
         };
+        p.img = p.imgs[0] || '';   // the first photo is the main one (also shown in the cart)
         p.category = cat.title;
         if (!byId[p.id]) { byId[p.id] = p; cat.items.push(p); }
       }
@@ -52,10 +58,12 @@
       if (/^-{3,}$/.test(line)) { finish(); return; }
       var m = line.match(/^([^:：]+)[:：](.*)$/);
       if (!m) return;
-      var key = FIELD_NAMES[m[1].trim()];
+      var label = m[1].trim();
+      var key = /^(תמונה|תמונות)\s*\d*$/.test(label) ? 'img' : FIELD_NAMES[label];
       if (!key) return;
       if (key === 'name' && cur && cur.name) finish();   // forgot the --- line? start a new product anyway
       cur = cur || {};
+      if (key === 'img') { cur.imgs = (cur.imgs || []).concat(splitImages(m[2])); return; }
       cur[key] = m[2].trim();
     });
     finish();
@@ -145,14 +153,63 @@
     }
     return qtyControl(p.id, q);
   }
+  // several photos: a swipeable strip with arrows and dots
+  function galleryHTML(p) {
+    var n = p.imgs.length;
+    return '<div class="gal" role="group" aria-label="' + esc('תמונות של ' + p.name) + '">' +
+      '<div class="gal__track">' + p.imgs.map(function (url, i) {
+        return '<div class="gal__slide"><img src="' + esc(url) + '" alt="' + esc(p.name + ' – תמונה ' + (i + 1) + ' מתוך ' + n) + '" loading="lazy"></div>';
+      }).join('') + '</div>' +
+      '<button type="button" class="gal__btn gal__btn--prev" data-gal="-1" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '<button type="button" class="gal__btn gal__btn--next" data-gal="1" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="gal__dots" aria-hidden="true">' + p.imgs.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    '</div>';
+  }
+  function setupGallery(gal) {
+    var track = $('.gal__track', gal), media = gal.parentNode;
+    // right-to-left: the first photo is on the right, so scrollLeft goes 0 -> negative
+    function index() { return track.clientWidth ? Math.round(Math.abs(track.scrollLeft) / track.clientWidth) : 0; }
+    function update() {
+      var i = index(), n = track.children.length;
+      $$('.gal__dots i', gal).forEach(function (d, k) { d.classList.toggle('on', k === i); });
+      $('.gal__btn--prev', gal).disabled = i <= 0;
+      $('.gal__btn--next', gal).disabled = i >= n - 1;
+    }
+    var queued = false;
+    track.addEventListener('scroll', function () {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { queued = false; update(); });
+    }, { passive: true });
+    gal.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gal]');
+      if (!b) return;
+      var i = Math.max(0, Math.min(track.children.length - 1, index() + Number(b.dataset.gal)));
+      track.scrollTo({ left: -i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    // the other photos are fetched when the customer is about to browse
+    function preload() { $$('img', track).forEach(function (im) { im.loading = 'eager'; }); }
+    ['pointerenter', 'touchstart', 'focusin'].forEach(function (ev) { gal.addEventListener(ev, preload, { passive: true, once: true }); });
+    // a photo that fails to load is taken out; one left = a regular photo, none left = the logo
+    $$('img', track).forEach(function (im) {
+      im.addEventListener('error', function () {
+        im.parentNode.remove();
+        $('.gal__dots i', gal).remove();
+        var left = track.children.length;
+        if (left === 0) { media.classList.add('card__media--logo'); gal.outerHTML = '<img src="' + LOGO + '" alt="">'; return; }
+        if (left === 1) gal.classList.add('gal--single');
+        update();
+      });
+    });
+    update();
+  }
   function cardHTML(p, i) {
     return '<article class="card reveal" style="transition-delay:' + (i % 3) * 90 + 'ms" id="card-' + p.id + '">' +
       '<div class="card__media' + (p.img ? '' : ' card__media--logo') + '">' +
-        (p.img
+        (p.imgs.length > 1 ? galleryHTML(p) : p.img
           ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + (isSample(p.img) ? ' (תמונה להמחשה)' : '') + '" loading="lazy" onerror="this.src=\'' + LOGO + '\';this.parentNode.classList.add(\'card__media--logo\')">'
           : '<img src="' + LOGO + '" alt="" loading="lazy">') +
         (p.tag ? '<span class="card__tag">' + esc(p.tag) + '</span>' : '') +
-        (isSample(p.img) ? '<span class="sample-tag">תמונה להמחשה</span>' : '') +
+        (p.imgs.some(isSample) ? '<span class="sample-tag">תמונה להמחשה</span>' : '') +
       '</div>' +
       '<div class="card__body">' +
         '<div class="card__top"><h4 class="card__name">' + esc(p.name) + '</h4>' +
@@ -175,6 +232,7 @@
       $('#menuCats').innerHTML = '<p class="section-head__lead" style="text-align:center">התפריט מתעדכן — אפשר להזמין בינתיים בוואטסאפ 058-5381645</p>';
     }
   }
+  function setupGalleries() { $$('.gal').forEach(setupGallery); }
   function refreshCard(id) {
     var box = document.querySelector('[data-actions="' + id + '"]');
     if (box) box.innerHTML = cardActions(byId[id]);
@@ -522,6 +580,7 @@
   // ---------- init ----------
   $$('[data-delivery-fee]').forEach(function (el) { el.textContent = '+' + DELIVERY_FEE + ' ₪'; });
   renderCards();
+  setupGalleries();
   renderFridays();
   renderCart();
   setupReveal();
